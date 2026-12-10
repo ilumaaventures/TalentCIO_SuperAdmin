@@ -42,6 +42,7 @@ const Companies = () => {
     };
 
     useEffect(() => {
+        if (!activeMenu) return undefined;
         const handleClickOutside = () => setActiveMenu(null);
         window.addEventListener('click', handleClickOutside);
         window.addEventListener('scroll', handleClickOutside, true);
@@ -51,7 +52,7 @@ const Companies = () => {
             window.removeEventListener('scroll', handleClickOutside, true);
             window.removeEventListener('resize', handleClickOutside);
         };
-    }, []);
+    }, [activeMenu]);
 
     const fetchCompanies = async () => {
         setLoading(true);

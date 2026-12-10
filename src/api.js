@@ -34,6 +34,7 @@ const resolveApiBaseUrl = (rawUrl) => {
 
 const api = axios.create({
     baseURL: `${resolveApiBaseUrl(DEFAULT_API_BASE_URL)}/api/superadmin`,
+    timeout: 20000,
     withCredentials: true,
 });
 

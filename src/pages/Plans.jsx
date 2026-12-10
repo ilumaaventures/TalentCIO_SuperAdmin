@@ -4,7 +4,6 @@ import { Plus, X, Loader2, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const PlansForm = ({ isOpen, onClose, plan, onSuccess }) => {
-    if (!isOpen) return null;
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         name: '', price: 0, billingCycle: 'Monthly',
@@ -25,6 +24,8 @@ const PlansForm = ({ isOpen, onClose, plan, onSuccess }) => {
             });
         }
     }, [isOpen, plan]);
+
+    if (!isOpen) return null;
 
     const handleFeatureChange = (index, value) => {
         const newFeatures = [...formData.features];
