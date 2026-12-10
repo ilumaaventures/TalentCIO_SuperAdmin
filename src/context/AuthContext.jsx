@@ -6,10 +6,16 @@ const normalizeEmail = (value = '') => String(value).trim().toLowerCase();
 
 export const AuthProvider = ({ children }) => {
     const [admin, setAdmin] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => Boolean(sessionStorage.getItem(SUPER_ADMIN_TOKEN_KEY)));
     const authRequestIdRef = useRef(0);
 
     useEffect(() => {
+        const storedToken = sessionStorage.getItem(SUPER_ADMIN_TOKEN_KEY);
+        if (!storedToken) {
+            setLoading(false);
+            return;
+        }
+
         const fetchMe = async () => {
             const requestId = authRequestIdRef.current + 1;
             authRequestIdRef.current = requestId;
@@ -41,6 +47,15 @@ export const AuthProvider = ({ children }) => {
         });
         if (data?.token) {
             sessionStorage.setItem(SUPER_ADMIN_TOKEN_KEY, data.token);
+        }
+
+        if (data?.admin) {
+            if (authRequestIdRef.current !== requestId) {
+                throw new Error('Superseded login request');
+            }
+            setAdmin(data.admin);
+            setLoading(false);
+            return data;
         }
 
         try {
