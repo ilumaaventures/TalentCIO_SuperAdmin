@@ -6,12 +6,17 @@ const normalizeEmail = (value = '') => String(value).trim().toLowerCase();
 
 export const AuthProvider = ({ children }) => {
     const [admin, setAdmin] = useState(null);
-    const [loading, setLoading] = useState(() => Boolean(sessionStorage.getItem(SUPER_ADMIN_TOKEN_KEY)));
+    const [loading, setLoading] = useState(() => {
+        const hasToken = Boolean(sessionStorage.getItem(SUPER_ADMIN_TOKEN_KEY));
+        const isLoginPage = typeof window !== 'undefined' && window.location.pathname === '/login';
+        return hasToken || !isLoginPage;
+    });
     const authRequestIdRef = useRef(0);
 
     useEffect(() => {
         const storedToken = sessionStorage.getItem(SUPER_ADMIN_TOKEN_KEY);
-        if (!storedToken) {
+        const isLoginPage = typeof window !== 'undefined' && window.location.pathname === '/login';
+        if (!storedToken && isLoginPage) {
             setLoading(false);
             return;
         }
