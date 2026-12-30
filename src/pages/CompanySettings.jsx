@@ -97,6 +97,13 @@ const CompanySettings = () => {
             requireAttachment: false,
         },
         payrollIntegration: DEFAULT_PAYROLL_INTEGRATION,
+        ai: {
+            enabled: true,
+            monthlyTokenLimit: '',
+            perUserDailyTokenLimit: '',
+            hardStopOnQuota: true,
+            autoScreenOnUpload: false
+        },
         excelImportFormat: 'default',
     });
 
@@ -127,6 +134,12 @@ const CompanySettings = () => {
                     },
                     timesheet: { ...prev.timesheet, ...(loadedSettings.timesheet || {}) },
                     payrollIntegration: { ...prev.payrollIntegration, ...(loadedSettings.payrollIntegration || {}) },
+                    ai: {
+                        ...prev.ai,
+                        ...(loadedSettings.ai || {}),
+                        monthlyTokenLimit: loadedSettings.ai?.monthlyTokenLimit ?? '',
+                        perUserDailyTokenLimit: loadedSettings.ai?.perUserDailyTokenLimit ?? ''
+                    },
                 }));
             }
             setLoading(false);
@@ -1042,6 +1055,72 @@ const CompanySettings = () => {
                                             <div className={`absolute top-1 left-1 bg-white w-4 h-4 rounded-full transition-transform ${settings.careers?.enableUnlistedApplications ? 'translate-x-4' : ''}`}></div>
                                         </div>
                                     </label>
+                                </div>
+                            </div>
+
+                            <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-4">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div>
+                                        <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">AI Token Quota Overrides</p>
+                                        <h4 className="mt-1 text-sm font-semibold text-slate-800">Control AI access & hard-stop limits for this workspace</h4>
+                                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                                            Leave token fields blank to inherit defaults from the workspace&apos;s subscription plan.
+                                        </p>
+                                    </div>
+                                    <label className="flex items-center gap-3 cursor-pointer group shrink-0">
+                                        <div className="relative">
+                                            <input
+                                                type="checkbox"
+                                                className="sr-only"
+                                                checked={settings.ai?.enabled !== false}
+                                                onChange={e => setSettings({
+                                                    ...settings,
+                                                    ai: {
+                                                        ...settings.ai,
+                                                        enabled: e.target.checked
+                                                    }
+                                                })}
+                                            />
+                                            <div className={`w-10 h-6 rounded-full transition-colors ${settings.ai?.enabled !== false ? 'bg-indigo-600' : 'bg-slate-300'}`}></div>
+                                            <div className={`absolute top-1 left-1 bg-white w-4 h-4 rounded-full transition-transform ${settings.ai?.enabled !== false ? 'translate-x-4' : ''}`}></div>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Monthly Workspace Token Limit</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            placeholder="Inherit from Plan"
+                                            value={settings.ai?.monthlyTokenLimit ?? ''}
+                                            onChange={e => setSettings({
+                                                ...settings,
+                                                ai: {
+                                                    ...settings.ai,
+                                                    monthlyTokenLimit: e.target.value
+                                                }
+                                            })}
+                                            className="w-full px-3 py-2 border border-slate-200 bg-white rounded-lg text-sm font-medium"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Per-User Daily Token Cap</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            placeholder="Inherit from Plan"
+                                            value={settings.ai?.perUserDailyTokenLimit ?? ''}
+                                            onChange={e => setSettings({
+                                                ...settings,
+                                                ai: {
+                                                    ...settings.ai,
+                                                    perUserDailyTokenLimit: e.target.value
+                                                }
+                                            })}
+                                            className="w-full px-3 py-2 border border-slate-200 bg-white rounded-lg text-sm font-medium"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 

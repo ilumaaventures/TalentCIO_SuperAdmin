@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Building2, Package, Users, Activity, Settings, LogOut, FileText } from 'lucide-react';
+import { LayoutDashboard, Building2, Package, Users, Activity, Settings, LogOut, FileText, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const NAV_ITEMS = [
@@ -9,6 +9,7 @@ const NAV_ITEMS = [
     { label: 'Subscriptions', icon: Package, path: '/plans', permission: 'managePlans' },
     { label: 'Global Users', icon: Users, path: '/users', permission: 'manageUsers' },
     { label: 'Analytics', icon: Activity, path: '/analytics', permission: 'viewAnalytics' },
+    { label: 'AI Token Usage', icon: Sparkles, path: '/ai-usage', permission: 'viewAnalytics' },
     { label: 'Activity Logs', icon: FileText, path: '/logs', permission: 'viewLogs' },
     { label: 'Settings', icon: Settings, path: '/settings' },
 ];
