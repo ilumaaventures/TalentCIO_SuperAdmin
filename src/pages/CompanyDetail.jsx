@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../api';
-import { Building2, Mail, Phone, MapPin, Globe, Loader2, ArrowLeft, Settings, Activity, Component, ShieldCheck } from 'lucide-react';
+import { Building2, Mail, Phone, MapPin, Globe, Loader2, ArrowLeft, Settings, Activity, Component, ShieldCheck, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const CompanyDetail = () => {
@@ -149,6 +149,12 @@ const CompanyDetail = () => {
                                 <div className="flex items-center gap-4">
                                     <div className="p-3 bg-white text-slate-900 rounded-xl shadow-lg transition-transform group-hover:scale-110"><Component size={20} strokeWidth={2.5} /></div>
                                     <span className="font-bold text-sm">Service Modules</span>
+                                </div>
+                            </button>
+                            <button onClick={() => navigate(`/ai-usage?companyId=${id}`)} className="w-full flex items-center justify-between p-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/5 transition-all text-left group">
+                                <div className="flex items-center gap-4">
+                                    <div className="p-3 bg-white text-indigo-600 rounded-xl shadow-lg transition-transform group-hover:scale-110"><Sparkles size={20} strokeWidth={2.5} /></div>
+                                    <span className="font-bold text-sm">AI Access &amp; Quotas</span>
                                 </div>
                             </button>
                         </div>

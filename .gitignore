@@ -24,4 +24,12 @@ dist-ssr
 *.sln
 *.sw?
 
+# Tests
+*.test.*
+*.spec.*
+*_test.*
+tests/
+__tests__/
+coverage/
+
 

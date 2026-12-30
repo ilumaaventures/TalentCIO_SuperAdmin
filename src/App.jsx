@@ -14,6 +14,7 @@ const Modules = lazy(() => import('./pages/Modules'));
 const Users = lazy(() => import('./pages/Users'));
 const Plans = lazy(() => import('./pages/Plans'));
 const Analytics = lazy(() => import('./pages/Analytics'));
+const AiUsage = lazy(() => import('./pages/AiUsage'));
 const Logs = lazy(() => import('./pages/Logs'));
 const Settings = lazy(() => import('./pages/Settings'));
 
@@ -45,6 +46,7 @@ const App = () => {
               <Route path="users" element={<Users />} />
               <Route path="plans" element={<Plans />} />
               <Route path="analytics" element={<Analytics />} />
+              <Route path="ai-usage" element={<AiUsage />} />
               <Route path="logs" element={<Logs />} />
               <Route path="settings" element={<Settings />} />
 

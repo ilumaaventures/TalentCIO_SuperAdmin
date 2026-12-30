@@ -7,7 +7,8 @@ const PlansForm = ({ isOpen, onClose, plan, onSuccess }) => {
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         name: '', price: 0, billingCycle: 'Monthly',
-        features: [''], maxUsers: 10, isActive: true
+        features: [''], maxUsers: 10, isActive: true,
+        aiEnabled: true, aiMonthlyTokenLimit: 500000, aiPerUserDailyTokenLimit: 50000
     });
 
     useEffect(() => {
@@ -15,12 +16,16 @@ const PlansForm = ({ isOpen, onClose, plan, onSuccess }) => {
             setFormData({
                 name: plan.name, price: plan.price, billingCycle: plan.billingCycle,
                 features: plan.features.length ? plan.features : [''],
-                maxUsers: plan.maxUsers, isActive: plan.isActive
+                maxUsers: plan.maxUsers, isActive: plan.isActive,
+                aiEnabled: plan.aiEnabled !== false,
+                aiMonthlyTokenLimit: plan.aiMonthlyTokenLimit ?? 500000,
+                aiPerUserDailyTokenLimit: plan.aiPerUserDailyTokenLimit ?? 50000
             });
         } else {
              setFormData({
                 name: '', price: 0, billingCycle: 'Monthly',
-                features: [''], maxUsers: 10, isActive: true
+                features: [''], maxUsers: 10, isActive: true,
+                aiEnabled: true, aiMonthlyTokenLimit: 500000, aiPerUserDailyTokenLimit: 50000
             });
         }
     }, [isOpen, plan]);
@@ -105,6 +110,21 @@ const PlansForm = ({ isOpen, onClose, plan, onSuccess }) => {
                                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">Max Users / Employees</label>
                                 <input required type="number" min="1" className="w-full border-slate-200 rounded-xl shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 py-2.5 transition-all text-sm"
                                     value={formData.maxUsers} onChange={e => setFormData({ ...formData, maxUsers: Number(e.target.value) })} />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-1.5">AI Monthly Token Limit</label>
+                                <input required type="number" min="0" className="w-full border-slate-200 rounded-xl shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 py-2.5 transition-all text-sm"
+                                    value={formData.aiMonthlyTokenLimit} onChange={e => setFormData({ ...formData, aiMonthlyTokenLimit: Number(e.target.value) })} />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-1.5">AI User Daily Cap</label>
+                                <input required type="number" min="0" className="w-full border-slate-200 rounded-xl shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 py-2.5 transition-all text-sm"
+                                    value={formData.aiPerUserDailyTokenLimit} onChange={e => setFormData({ ...formData, aiPerUserDailyTokenLimit: Number(e.target.value) })} />
+                            </div>
+                            <div className="col-span-2 flex items-center gap-3 bg-indigo-50/60 p-3 rounded-xl border border-indigo-100">
+                                <input type="checkbox" id="aiEnabled" className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 cursor-pointer"
+                                    checked={formData.aiEnabled} onChange={e => setFormData({ ...formData, aiEnabled: e.target.checked })} />
+                                <label htmlFor="aiEnabled" className="text-xs font-bold text-slate-700 cursor-pointer">AI Screening Enabled in Plan</label>
                             </div>
                         </div>
 
@@ -219,6 +239,12 @@ const Plans = () => {
                              <div className="flex items-center justify-between py-4 border-y border-slate-50">
                                  <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Max Capacity</span>
                                  <span className="font-black text-slate-700">{plan.maxUsers} <span className="text-slate-400 font-bold">Users</span></span>
+                             </div>
+                             <div className="flex items-center justify-between py-3 border-b border-slate-50 text-xs">
+                                 <span className="font-bold text-slate-400 uppercase tracking-widest">AI Quota</span>
+                                 <span className="font-bold text-indigo-600">
+                                     {plan.aiEnabled === false ? 'Disabled' : `${Number(plan.aiMonthlyTokenLimit ?? 500000).toLocaleString()} tok/mo`}
+                                 </span>
                              </div>
 
                              <div className="pt-4">
