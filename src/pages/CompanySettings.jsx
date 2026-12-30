@@ -97,6 +97,24 @@ const CompanySettings = () => {
             requireAttachment: false,
         },
         payrollIntegration: DEFAULT_PAYROLL_INTEGRATION,
+        ai: {
+            enabled: false,
+            monthlyTokenLimit: '',
+            perUserDailyTokenLimit: '',
+            hardStopOnQuota: true,
+            autoScreenOnUpload: false,
+            blindScreening: false,
+            twoStagePreFilter: false,
+            accessMode: 'all',
+            alwaysAllowAdmins: true,
+            allowExternalVendors: true,
+            visibilityMode: 'same_as_access',
+            usageVisibilityMode: 'permissions',
+            allowedRoleIds: [],
+            allowedUserIds: [],
+            visibleRoleIds: [],
+            visibleUserIds: []
+        },
         excelImportFormat: 'default',
     });
 
@@ -127,6 +145,13 @@ const CompanySettings = () => {
                     },
                     timesheet: { ...prev.timesheet, ...(loadedSettings.timesheet || {}) },
                     payrollIntegration: { ...prev.payrollIntegration, ...(loadedSettings.payrollIntegration || {}) },
+                    ai: {
+                        ...prev.ai,
+                        ...(loadedSettings.ai || {}),
+                        enabled: loadedSettings.ai?.enabled === true,
+                        monthlyTokenLimit: loadedSettings.ai?.monthlyTokenLimit ?? '',
+                        perUserDailyTokenLimit: loadedSettings.ai?.perUserDailyTokenLimit ?? ''
+                    },
                 }));
             }
             setLoading(false);
@@ -1042,6 +1067,136 @@ const CompanySettings = () => {
                                             <div className={`absolute top-1 left-1 bg-white w-4 h-4 rounded-full transition-transform ${settings.careers?.enableUnlistedApplications ? 'translate-x-4' : ''}`}></div>
                                         </div>
                                     </label>
+                                </div>
+                            </div>
+
+                            <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-4">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div>
+                                        <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">AI Token Quota Overrides</p>
+                                        <h4 className="mt-1 text-sm font-semibold text-slate-800">Control AI access & hard-stop limits for this workspace</h4>
+                                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                                            Leave token fields blank to inherit defaults from the workspace&apos;s subscription plan.
+                                        </p>
+                                    </div>
+                                    <label className="flex items-center gap-3 cursor-pointer group shrink-0">
+                                        <div className="relative">
+                                            <input
+                                                type="checkbox"
+                                                className="sr-only"
+                                                checked={settings.ai?.enabled === true}
+                                                onChange={e => setSettings({
+                                                    ...settings,
+                                                    ai: {
+                                                        ...settings.ai,
+                                                        enabled: e.target.checked
+                                                    }
+                                                })}
+                                            />
+                                            <div className={`w-10 h-6 rounded-full transition-colors ${settings.ai?.enabled === true ? 'bg-indigo-600' : 'bg-slate-300'}`}></div>
+                                            <div className={`absolute top-1 left-1 bg-white w-4 h-4 rounded-full transition-transform ${settings.ai?.enabled === true ? 'translate-x-4' : ''}`}></div>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Monthly Workspace Token Limit</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            placeholder="Inherit from Plan"
+                                            value={settings.ai?.monthlyTokenLimit ?? ''}
+                                            onChange={e => setSettings({
+                                                ...settings,
+                                                ai: {
+                                                    ...settings.ai,
+                                                    monthlyTokenLimit: e.target.value
+                                                }
+                                            })}
+                                            className="w-full px-3 py-2 border border-slate-200 bg-white rounded-lg text-sm font-medium"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Per-User Daily Token Cap</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            placeholder="Inherit from Plan"
+                                            value={settings.ai?.perUserDailyTokenLimit ?? ''}
+                                            onChange={e => setSettings({
+                                                ...settings,
+                                                ai: {
+                                                    ...settings.ai,
+                                                    perUserDailyTokenLimit: e.target.value
+                                                }
+                                            })}
+                                            className="w-full px-3 py-2 border border-slate-200 bg-white rounded-lg text-sm font-medium"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Who Can Use AI</label>
+                                        <select
+                                            value={settings.ai?.accessMode || 'all'}
+                                            onChange={e => setSettings({
+                                                ...settings,
+                                                ai: { ...settings.ai, accessMode: e.target.value }
+                                            })}
+                                            className="w-full px-3 py-2 border border-slate-200 bg-white rounded-lg text-xs font-semibold text-slate-700"
+                                        >
+                                            <option value="all">All Authorized TA Users</option>
+                                            <option value="admins_only">Workspace Admins Only</option>
+                                            <option value="custom">Custom Roles &amp; Users</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Who Sees AI Options</label>
+                                        <select
+                                            value={settings.ai?.visibilityMode || 'same_as_access'}
+                                            onChange={e => setSettings({
+                                                ...settings,
+                                                ai: { ...settings.ai, visibilityMode: e.target.value }
+                                            })}
+                                            className="w-full px-3 py-2 border border-slate-200 bg-white rounded-lg text-xs font-semibold text-slate-700"
+                                        >
+                                            <option value="same_as_access">Match AI Usage Access</option>
+                                            <option value="all">Visible to All TA Users</option>
+                                            <option value="admins_only">Workspace Admins Only</option>
+                                            <option value="custom">Custom Roles &amp; Users</option>
+                                            <option value="hidden">Hidden in Workspace UI</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Who Sees Usage Page</label>
+                                        <select
+                                            value={settings.ai?.usageVisibilityMode || 'permissions'}
+                                            onChange={e => setSettings({
+                                                ...settings,
+                                                ai: { ...settings.ai, usageVisibilityMode: e.target.value }
+                                            })}
+                                            className="w-full px-3 py-2 border border-slate-200 bg-white rounded-lg text-xs font-semibold text-slate-700"
+                                        >
+                                            <option value="permissions">By Role Permissions</option>
+                                            <option value="same_as_access">Same as AI Access</option>
+                                            <option value="admins_only">Workspace Admins Only</option>
+                                            <option value="hidden">Hidden from Workspace</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between gap-2 pt-1">
+                                    <span className="text-[11px] text-slate-500">
+                                        {settings.ai?.accessMode === 'custom' || settings.ai?.visibilityMode === 'custom'
+                                            ? `Custom rules: ${(settings.ai?.allowedRoleIds || []).length} role(s), ${(settings.ai?.allowedUserIds || []).length} user(s)`
+                                            : 'Use the AI Control Center to pick exact users or roles.'}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => navigate(`/ai-usage?companyId=${id}`)}
+                                        className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer shrink-0"
+                                    >
+                                        Manage Users &amp; Roles &rarr;
+                                    </button>
                                 </div>
                             </div>
 
