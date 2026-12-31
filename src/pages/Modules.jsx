@@ -38,7 +38,9 @@ import {
     Target,
     CreditCard,
     BadgeDollarSign,
-    Banknote
+    Banknote,
+    Laptop,
+    Store
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -70,7 +72,9 @@ const ICON_MAP = {
     CreditCard,
     BadgeDollarSign,
     Banknote,
-    Sparkles
+    Sparkles,
+    Laptop,
+    Store
 };
 
 const PROJECTS_MODULE_ID = 'projects';
