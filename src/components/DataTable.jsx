@@ -13,6 +13,9 @@ const DataTable = ({ columns, data, loading, page, totalPages, onPageChange, onR
                             ))}
                         </tr>
                     </thead>
+
+
+                    
                     <tbody>
                         {loading ? (
                             <tr>
