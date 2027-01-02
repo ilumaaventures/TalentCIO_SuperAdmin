@@ -1,4 +1,3 @@
-import React from 'react';
 import { Loader2 } from 'lucide-react';
 
 const DataTable = ({ columns, data, loading, page, totalPages, onPageChange, onRowClick }) => {
